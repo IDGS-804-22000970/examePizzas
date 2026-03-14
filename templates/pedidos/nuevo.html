@@ -1,0 +1,151 @@
+{% extends "layout.html" %}
+{% block container %}
+
+<h2 class="text-2xl font-bold text-gray-800 mb-6">Nuevo Pedido</h2>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+        <div style="
+            display:flex; align-items:center; gap:12px;
+            background-color: {{ '#f0fdf4' if category == 'success' else '#fef2f2' }};
+            border-left: 5px solid {{ '#16a34a' if category == 'success' else '#dc2626' }};
+            color: {{ '#15803d' if category == 'success' else '#991b1b' }};
+            padding:16px; border-radius:8px; margin-bottom:20px; font-weight:500;">
+            {{ message }}
+        </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+
+<form method="POST" novalidate>
+    {{ form_cliente.hidden_tag() }}
+
+    <div class="bg-white rounded-lg shadow p-6 mb-6">
+        <h3 class="text-lg font-bold text-gray-700 mb-4">Datos del Cliente</h3>
+        <div class="grid grid-cols-3 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Nombre completo</label>
+                {{ form_cliente.nombre(class="w-full border rounded px-3 py-2 " + ("border-red-500" if form_cliente.nombre.errors else "border-gray-300")) }}
+                {% for error in form_cliente.nombre.errors %}
+                <p style="color:#dc2626; font-size:0.75rem; margin-top:4px;">{{ error }}</p>
+                {% endfor %}
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Dirección</label>
+                {{ form_cliente.direccion(class="w-full border rounded px-3 py-2 " + ("border-red-500" if form_cliente.direccion.errors else "border-gray-300")) }}
+                {% for error in form_cliente.direccion.errors %}
+                <p style="color:#dc2626; font-size:0.75rem; margin-top:4px;">{{ error }}</p>
+                {% endfor %}
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Teléfono</label>
+                {{ form_cliente.telefono(class="w-full border rounded px-3 py-2 " + ("border-red-500" if form_cliente.telefono.errors else "border-gray-300")) }}
+                {% for error in form_cliente.telefono.errors %}
+                <p style="color:#dc2626; font-size:0.75rem; margin-top:4px;">{{ error }}</p>
+                {% endfor %}
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Fecha</label>
+                {{ form_cliente.fecha(class="w-full border rounded px-3 py-2 " + ("border-red-500" if form_cliente.fecha.errors else "border-gray-300")) }}
+                {% for error in form_cliente.fecha.errors %}
+                <p style="color:#dc2626; font-size:0.75rem; margin-top:4px;">{{ error }}</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-6 mb-6">
+        <h3 class="text-lg font-bold text-gray-700 mb-4">Agregar Pizza</h3>
+        <div class="grid grid-cols-3 gap-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Tamaño</label>
+                {{ form_pizza.tamano(class="w-full border rounded px-3 py-2 " + ("border-red-500" if form_pizza.tamano.errors else "border-gray-300")) }}
+                {% for error in form_pizza.tamano.errors %}
+                <p style="color:#dc2626; font-size:0.75rem; margin-top:4px;">{{ error }}</p>
+                {% endfor %}
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Ingredientes</label>
+                <div class="flex flex-col gap-2">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" name="ingredientes" value="Jamon" class="w-4 h-4">
+                        <span>Jamon $10</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" name="ingredientes" value="Piña" class="w-4 h-4">
+                        <span>Piña $10</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" name="ingredientes" value="Champiñones" class="w-4 h-4">
+                        <span>Champiñones $10</span>
+                    </label>
+                </div>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Num. de Pizzas</label>
+                {{ form_pizza.cantidad(class="w-full border rounded px-3 py-2 " + ("border-red-500" if form_pizza.cantidad.errors else "border-gray-300")) }}
+                {% for error in form_pizza.cantidad.errors %}
+                <p style="color:#dc2626; font-size:0.75rem; margin-top:4px;">{{ error }}</p>
+                {% endfor %}
+            </div>
+        </div>
+        <button type="submit" name="accion" value="agregar"
+            style="background-color:#ea580c; color:white; padding:8px 24px; border-radius:6px; font-weight:600; margin-top:16px; border:none; cursor:pointer;">
+            Agregar
+        </button>
+    </div>
+
+    <div class="bg-white rounded-lg shadow p-6 mb-6">
+        <h3 class="text-lg font-bold text-gray-700 mb-4">Detalle del Pedido</h3>
+        {% if carrito %}
+        <table class="w-full text-sm text-left text-gray-600 mb-4">
+            <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                <tr>
+                    <th class="px-4 py-3">#</th>
+                    <th class="px-4 py-3">Tamaño</th>
+                    <th class="px-4 py-3">Ingredientes</th>
+                    <th class="px-4 py-3">Num. Pizzas</th>
+                    <th class="px-4 py-3">Subtotal</th>
+                    <th class="px-4 py-3">Quitar</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in carrito %}
+                <tr class="border-b border-gray-200">
+                    <td class="px-4 py-3">{{ loop.index }}</td>
+                    <td class="px-4 py-3">{{ item.tamano }}</td>
+                    <td class="px-4 py-3">{{ item.ingredientes }}</td>
+                    <td class="px-4 py-3">{{ item.cantidad }}</td>
+                    <td class="px-4 py-3">${{ item.subtotal }}</td>
+                    <td class="px-4 py-3">
+                        <button type="submit" name="accion" value="quitar_{{ loop.index0 }}"
+                            style="background-color:#dc2626; color:white; padding:4px 12px; border-radius:4px; border:none; cursor:pointer;">
+                            Quitar
+                        </button>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="text-gray-400 text-sm">No hay pizzas agregadas aún.</p>
+        {% endif %}
+
+        <div class="flex justify-between items-center mt-4">
+            <span class="text-lg font-bold text-gray-800">Total: ${{ total }}</span>
+            <div class="flex gap-4">
+                <button type="submit" name="accion" value="cancelar"
+                    style="background-color:#6b7280; color:white; padding:10px 28px; border-radius:6px; font-weight:700; border:none; cursor:pointer;">
+                    Cancelar Pedido
+                </button>
+                <button type="submit" name="accion" value="terminar"
+                    style="background-color:#1d4ed8; color:white; padding:10px 28px; border-radius:6px; font-weight:700; border:none; cursor:pointer;">
+                    Terminar Pedido
+                </button>
+            </div>
+        </div>
+    </div>
+
+</form>
+{% endblock %}

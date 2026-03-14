@@ -1,0 +1,129 @@
+{% extends "layout.html" %}
+{% block container %}
+
+<h2 class="text-2xl font-bold text-gray-800 mb-6">Consultas de Ventas</h2>
+
+<div class="flex gap-4 mb-8">
+    <a href="{{ url_for('consultas.por_dia') }}"
+        style="background-color:#1d4ed8; color:white; padding:8px 20px; border-radius:6px; text-decoration:none; font-weight:600;">
+        Por Día
+    </a>
+    <a href="{{ url_for('consultas.por_mes') }}"
+        style="background-color:#6b7280; color:white; padding:8px 20px; border-radius:6px; text-decoration:none; font-weight:600;">
+        Por Mes
+    </a>
+</div>
+
+<div class="bg-white rounded-lg shadow p-6 mb-6">
+    <form method="POST" novalidate>
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="flex gap-4 items-end">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Día de la semana</label>
+                <input type="text" name="valor" value="{{ busqueda }}"
+                    placeholder="ej: lunes, martes..."
+                    class="border border-gray-300 rounded px-3 py-2 w-72">
+            </div>
+            <button type="submit"
+                style="background-color:#ea580c; color:white; padding:8px 24px; border-radius:6px; font-weight:600; border:none; cursor:pointer;">
+                Buscar
+            </button>
+        </div>
+    </form>
+</div>
+
+{% if resultados %}
+<div class="bg-white rounded-lg shadow overflow-hidden mb-6">
+    <div style="background-color:#1d4ed8; color:white; padding:12px 20px;">
+        <h3 class="text-lg font-bold">Ventas del {{ busqueda }}</h3>
+    </div>
+    <div class="p-6">
+        <table class="w-full text-sm text-left text-gray-600 mb-4">
+            <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                <tr>
+                    <th class="px-4 py-3">Cliente</th>
+                    <th class="px-4 py-3">Dirección</th>
+                    <th class="px-4 py-3">Teléfono</th>
+                    <th class="px-4 py-3">Fecha</th>
+                    <th class="px-4 py-3">Total</th>
+                    <th class="px-4 py-3">Detalle</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pedido in resultados %}
+                <tr class="border-b border-gray-200 hover:bg-gray-50">
+                    <td class="px-4 py-3 font-medium text-gray-900">{{ pedido.cliente.nombre }}</td>
+                    <td class="px-4 py-3">{{ pedido.cliente.direccion }}</td>
+                    <td class="px-4 py-3">{{ pedido.cliente.telefono }}</td>
+                    <td class="px-4 py-3">{{ pedido.fecha }}</td>
+                    <td class="px-4 py-3 font-semibold text-green-700">${{ pedido.total }}</td>
+                    <td class="px-4 py-3">
+                        <a href="{{ url_for('consultas.detalle', id_pedido=pedido.id_pedido) }}"
+                            style="background-color:#1d4ed8; color:white; padding:4px 12px; border-radius:4px; text-decoration:none; font-size:0.8rem;">
+                            Ver detalle
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="flex justify-end">
+            <span style="background-color:#f0fdf4; border:1px solid #16a34a; color:#15803d; padding:8px 20px; border-radius:6px; font-weight:700;">
+                Total acumulado del {{ busqueda }}: ${{ total_dia }}
+            </span>
+        </div>
+    </div>
+</div>
+
+{% elif buscado and agrupado %}
+{% if busqueda %}
+<div style="background-color:#fef3c7; border-left:4px solid #d97706; padding:12px 16px; border-radius:6px; color:#92400e; font-weight:500; margin-bottom:20px;">
+    No se encontraron ventas para "{{ busqueda }}". Mostrando todas las ventas agrupadas por día.
+</div>
+{% endif %}
+
+{% for dia, datos in agrupado.items() %}
+<div class="bg-white rounded-lg shadow overflow-hidden mb-6">
+    <div style="background-color:#374151; color:white; padding:12px 20px;">
+        <h3 class="text-lg font-bold capitalize">{{ dia }}</h3>
+    </div>
+    <div class="p-6">
+        <table class="w-full text-sm text-left text-gray-600 mb-4">
+            <thead class="text-xs text-gray-700 uppercase bg-gray-50">
+                <tr>
+                    <th class="px-4 py-3">Cliente</th>
+                    <th class="px-4 py-3">Fecha</th>
+                    <th class="px-4 py-3">Total</th>
+                    <th class="px-4 py-3">Detalle</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pedido in datos.pedidos %}
+                <tr class="border-b border-gray-200 hover:bg-gray-50">
+                    <td class="px-4 py-3 font-medium text-gray-900">{{ pedido.cliente.nombre }}</td>
+                    <td class="px-4 py-3">{{ pedido.fecha }}</td>
+                    <td class="px-4 py-3 font-semibold text-green-700">${{ pedido.total }}</td>
+                    <td class="px-4 py-3">
+                        <a href="{{ url_for('consultas.detalle', id_pedido=pedido.id_pedido) }}"
+                            style="background-color:#1d4ed8; color:white; padding:4px 12px; border-radius:4px; text-decoration:none; font-size:0.8rem;">
+                            Ver detalle
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="flex justify-end">
+            <span style="background-color:#f0fdf4; border:1px solid #16a34a; color:#15803d; padding:6px 16px; border-radius:6px; font-weight:600;">
+                Total del {{ dia }}: ${{ datos.total }}
+            </span>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+{% elif buscado %}
+<p class="text-gray-500">No hay ventas registradas aún.</p>
+{% endif %}
+
+{% endblock %}
